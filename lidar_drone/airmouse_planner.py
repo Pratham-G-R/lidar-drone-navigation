@@ -75,6 +75,7 @@ def plan_grid(
     *,
     clearance_cells: int = 0,
     reserve_steps: int = 0,
+    return_only: bool = False,
 ) -> Plan:
     """Plan on rows in occupancy-grid order. Zero is free, -1 is unknown.
 
@@ -82,6 +83,8 @@ def plan_grid(
     An exploration return_path starts at the selected frontier and ends at home.
     """
     start, home = _cell(start), _cell(home)
+    if type(return_only) is not bool:
+        raise ValueError('return_only must be a boolean')
     for name, value in (
         ('remaining_steps', remaining_steps),
         ('clearance_cells', clearance_cells),
@@ -120,6 +123,11 @@ def plan_grid(
         return Plan('blocked', 'no_known_return_route')
     if home_distance[start] > remaining_steps:
         return Plan('blocked', 'return_exceeds_budget')
+
+    if return_only:
+        if start == home:
+            return Plan('hold', 'already_at_home', (home,))
+        return Plan('return', 'return_requested', _backtrack(start, home_parent))
 
     distance, parent = _reachable(walkable, start)
     candidates = (

@@ -28,3 +28,25 @@ Start the bag with `--clock` after the launch is up. Use `use_sim_time:=false` f
 Check that `odom → base_link` has exactly one owner, `map → odom` appears after valid scans arrive, and an out-and-back path produces a consistent map. Log timestamped odometry, scans, TF and maps for review. GPS-free odometry estimation, survivor tracking, live ground-station integration and flight control are subsequent work. The existing all-angle 1 m bench stop distance needs a corridor-specific design and measured clearance validation.
 
 Competition requirements and scoring are in the [NIDAR rulebook v2.2](https://www.nidar.org.in/NIDAR-26-27-Rulebook-Ver_2_2.pdf), especially PS2 and Annexures 2 and 5.
+
+## View the mission paths during replay
+
+Enable the optional mission preview alongside the GPS-free mapper.
+
+```bash
+ros2 launch lidar_drone airmouse_mapping.launch.py use_sim_time:=true preview_mission:=true
+```
+
+Wait for a current scan, a current map and valid TF. While the replay is at the surveyed start area, call the start service once. For bag playback, this may require starting the replay in a loop and triggering on the next pass.
+
+```bash
+ros2 service call /airmouse/preview_start std_srvs/srv/Trigger '{}'
+ros2 topic echo /airmouse/mission_status
+ros2 service call /airmouse/preview_return std_srvs/srv/Trigger '{}'
+```
+
+In RViz, set the fixed frame to `map`. Add the occupancy map and two Path displays on `/airmouse/mission_path` and `/airmouse/return_path`. The preview publishes only status and paths. It holds the home pose in `odom` and reprojects current and home positions through the latest SLAM correction. This keeps home coordinates consistent with map shifts while retaining any drift in the underlying odometry. Completion means the same planning-grid cell was reached. Landing and launch-pad alignment remain separate flight-controller work.
+
+The preview publishes empty paths on missing, stale or invalid input. The default mission budget is 120 s with a 20 s exploration reserve, 0.25 m/s nominal travel pace and 0.20 m clearance. These settings drive planning estimates for evaluation. The budget does not model hover, yaw, braking or battery consumption. The map subscriber requests reliable transient-local data as supplied by SLAM Toolbox. Verify the publisher's QoS when substituting a bag or another map provider. Status is a JSON string with mode, reason and path lengths in cell steps.
+
+The software checks run without ROS. The actual mission-node and SLAM replay require a ROS 2 Jazzy environment and GPS-independent odometry input.

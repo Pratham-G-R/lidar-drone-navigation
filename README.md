@@ -46,7 +46,7 @@ The hardware and field media are documented. The Python support nodes are **reco
 
 ## NIDAR airMOUSE
 
-See the [phase 1 bench workflow](docs/airmouse.md) for GPS-denied mapping, frontier selection and return routing.
+See the [bench workflow](docs/airmouse.md) for GPS-denied mapping, frontier selection and return-path preview. The [build configuration](docs/airmouse-build.md) documents the hardware candidates and integration gates.
 
 ## Get started
 

@@ -13,7 +13,8 @@ setup(
     description='Reconstructed ROS 2 support nodes for a LiDAR UAV research project',
     license='LicenseRef-Pending-Author-Decision',
     entry_points={'console_scripts': [
-        f'{name} = lidar_drone.nodes:{name}'
-        for name in ['odom_to_tf', 'goal_relay', 'laser_safety_stop', 'cmd_vel_mux']
+        *(f'{name} = lidar_drone.nodes:{name}'
+          for name in ['odom_to_tf', 'goal_relay', 'laser_safety_stop', 'cmd_vel_mux']),
+        'airmouse_preview = lidar_drone.airmouse_preview:main',
     ]},
 )
