@@ -44,6 +44,10 @@ The support package provides `odom_to_tf`, `goal_relay`, `laser_safety_stop` and
 
 The hardware and field media are documented. The Python support nodes are **reconstructed implementations**, with 14 offline unit tests; ROS integration and flight validation remain pending. Original scripts, tuned YAML, ROS bags and map exports will be added when recovered. See [validation](VALIDATION.md) and [pending work](docs/missing-inputs.md).
 
+## NIDAR airMOUSE
+
+See the [phase 1 bench workflow](docs/airmouse.md) for GPS-denied mapping, frontier selection and return routing.
+
 ## Get started
 
 Run the offline checks from the repository root with Python 3.10+:
